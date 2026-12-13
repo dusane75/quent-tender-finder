@@ -6,7 +6,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const { error } = await searchParams;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: p } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data: p } = await supabase.from("tf_profiles").select("*").eq("id", user.id).maybeSingle();
   if (p && !error) redirect("/dashboard");
   return (
     <div className="wrap narrow stack" style={{ paddingTop: 28 }}>

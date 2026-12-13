@@ -23,7 +23,7 @@ export default function AddTender({ userId, library }: { userId: string; library
         setBusy("Uploading the PDF…");
         const supabase = createClient();
         filePath = `${userId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const up = await supabase.storage.from("tender-docs").upload(filePath, file, { contentType: "application/pdf" });
+        const up = await supabase.storage.from("tf-tender-docs").upload(filePath, file, { contentType: "application/pdf" });
         if (up.error) throw new Error(up.error.message);
       } else if (text.trim().length < 80) {
         throw new Error("Please paste the full tender notice text (at least a few lines).");

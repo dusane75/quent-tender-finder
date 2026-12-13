@@ -8,7 +8,7 @@ export async function addSource(form: FormData) {
   if (!user) redirect("/login");
   const url = String(form.get("url") || "").trim();
   if (!/^https?:\/\/.+\..+/.test(url)) redirect("/admin/sources?error=" + encodeURIComponent("That doesn't look like a web address."));
-  const { error } = await supabase.from("sources").insert({
+  const { error } = await supabase.from("tf_sources").insert({
     name: String(form.get("name") || "").trim().slice(0, 200),
     url: url.slice(0, 500),
     state: String(form.get("state") || "") || null,
@@ -22,7 +22,7 @@ export async function addSource(form: FormData) {
 export async function toggleSource(form: FormData) {
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  await supabase.from("sources")
+  await supabase.from("tf_sources")
     .update({ enabled: String(form.get("enabled")) === "1" })
     .eq("id", String(form.get("id")));
   revalidatePath("/admin/sources");

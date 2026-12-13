@@ -9,13 +9,13 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: t } = await supabase.from("tenders").select("*").eq("id", id).maybeSingle();
+  const { data: t } = await supabase.from("tf_tenders").select("*").eq("id", id).maybeSingle();
   if (!t) notFound();
   const where = [t.location, t.district, t.state].filter(Boolean).join(", ");
   const [{ data: track }, { data: profile }, { data: summaries }] = await Promise.all([
-    supabase.from("user_tenders").select("*").eq("user_id", user.id).eq("tender_id", id).maybeSingle(),
-    supabase.from("profiles").select("language, documents_held").eq("id", user.id).maybeSingle(),
-    supabase.from("tender_summaries").select("language, summary").eq("tender_id", id),
+    supabase.from("tf_user_tenders").select("*").eq("user_id", user.id).eq("tender_id", id).maybeSingle(),
+    supabase.from("tf_profiles").select("language, documents_held").eq("id", user.id).maybeSingle(),
+    supabase.from("tf_tender_summaries").select("language, summary").eq("tender_id", id),
   ]);
   if (!profile) redirect("/onboarding");
 

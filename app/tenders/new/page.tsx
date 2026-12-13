@@ -6,7 +6,7 @@ export default async function NewTender({ searchParams }: { searchParams: Promis
   const { library } = await searchParams;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin } = await supabase.rpc("tf_is_admin");
   const asLibrary = Boolean(isAdmin) && library === "1";
   return (
     <div className="wrap narrow stack" style={{ paddingTop: 28 }}>

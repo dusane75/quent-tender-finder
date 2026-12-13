@@ -14,12 +14,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { tab = "new", welcome } = await searchParams;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: profile } = await supabase.from("profiles").select("business_name, keywords, states, districts, trial_ends_at, plan").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("tf_profiles").select("business_name, keywords, states, districts, trial_ends_at, plan").eq("id", user.id).maybeSingle();
   if (!profile) redirect("/onboarding");
 
   const { data: rows } = await supabase
-    .from("user_tenders")
-    .select("status, match_reason, created_at, tenders(id, title, organisation, state, district, location, value, emd, closing_at, is_public)")
+    .from("tf_user_tenders")
+    .select("status, match_reason, created_at, tenders:tf_tenders(id, title, organisation, state, district, location, value, emd, closing_at, is_public)")
     .eq("user_id", user.id)
     .neq("status", "dismissed")
     .order("created_at", { ascending: false })

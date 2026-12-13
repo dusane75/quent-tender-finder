@@ -74,16 +74,16 @@ export async function POST(req: Request) {
           // Switching alerts off and on, in any of the three languages
           const t = text.trim().toLowerCase();
           if (secret && /^(stop|band|बंद|थांबा|रोको)\b/.test(t)) {
-            await db.rpc("job_wa_set_alerts", { p_secret: secret, p_phone: from, p_on: false });
+            await db.rpc("tf_job_wa_set_alerts", { p_secret: secret, p_phone: from, p_on: false });
             await sendText(from, "Done — WhatsApp alerts are off. Reply START any time to switch them back on.");
             outcome = "alerts off";
           } else if (secret && /^(start|chalu|सुरु|चालू|शुरू)\b/.test(t)) {
-            await db.rpc("job_wa_set_alerts", { p_secret: secret, p_phone: from, p_on: true });
+            await db.rpc("tf_job_wa_set_alerts", { p_secret: secret, p_phone: from, p_on: true });
             await sendText(from, "WhatsApp alerts are on again. You'll hear from us when a tender matches your work.");
             outcome = "alerts on";
           } else {
             const { data: snap } = secret
-              ? await db.rpc("job_wa_lookup", { p_secret: secret, p_phone: from })
+              ? await db.rpc("tf_job_wa_lookup", { p_secret: secret, p_phone: from })
               : { data: null };
             const snapshot = (snap as Snapshot | null) || null;
             const lang = (snapshot?.language as Lang) || "mr";
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
         }
 
         if (secret) {
-          await db.rpc("job_log_intake", {
+          await db.rpc("tf_job_log_intake", {
             p_secret: secret, p_kind: "whatsapp",
             p_detail: `${from}: ${text.slice(0, 120)} → ${outcome}`,
             p_found: 1, p_added: 0, p_error: outcome.startsWith("failed") ? outcome : null,

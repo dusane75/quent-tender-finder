@@ -8,7 +8,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const { error, saved } = await searchParams;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: p } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data: p } = await supabase.from("tf_profiles").select("*").eq("id", user.id).maybeSingle();
   if (!p) redirect("/onboarding");
   const trialDays = Math.max(0, Math.ceil((new Date(p.trial_ends_at).getTime() - Date.now()) / 86400000));
 
@@ -32,7 +32,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <form action={signOut}><button className="btn ghost">Sign out</button></form>
         </div>
         <form action={deleteAccount} className="stack">
-          <label>Delete my account <span className="hint">— type DELETE to confirm. This cannot be undone.</span></label>
+          <label>Delete my Tender Finder data <span className="hint">— type DELETE to confirm. This cannot be undone. Your bidprompt login stays.</span></label>
           <div className="row">
             <input type="text" name="confirm" placeholder="DELETE" style={{ maxWidth: 200 }} />
             <button className="btn" style={{ background: "var(--red)", borderColor: "var(--red)" }}>Delete everything</button>

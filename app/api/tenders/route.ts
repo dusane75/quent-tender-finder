@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   let isPublic = false;
   if (library) {
-    const { data: isAdmin } = await supabase.rpc("is_admin");
+    const { data: isAdmin } = await supabase.rpc("tf_is_admin");
     isPublic = Boolean(isAdmin);
   }
 
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const parts: Part[] = [];
   if (filePath) {
     if (!filePath.startsWith(`${user.id}/`)) return NextResponse.json({ error: "Not your file." }, { status: 403 });
-    const dl = await supabase.storage.from("tender-docs").download(filePath);
+    const dl = await supabase.storage.from("tf-tender-docs").download(filePath);
     if (dl.error || !dl.data) return NextResponse.json({ error: "Could not open the uploaded PDF." }, { status: 400 });
     const buf = Buffer.from(await dl.data.arrayBuffer());
     parts.push({ inline_data: { mime_type: "application/pdf", data: buf.toString("base64") } });
@@ -74,11 +74,11 @@ export async function POST(req: Request) {
     file_path: filePath || null,
   };
 
-  const { data: inserted, error } = await supabase.from("tenders").insert(row).select("id").single();
+  const { data: inserted, error } = await supabase.from("tf_tenders").insert(row).select("id").single();
   if (error || !inserted) return NextResponse.json({ error: error?.message || "Could not save." }, { status: 500 });
 
   // track it for the person who added it
-  await supabase.from("user_tenders").upsert({
+  await supabase.from("tf_user_tenders").upsert({
     user_id: user.id, tender_id: inserted.id, status: "saved", match_reason: "Added by you",
   });
 

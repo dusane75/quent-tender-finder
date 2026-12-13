@@ -60,7 +60,7 @@ export async function saveProfile(form: FormData) {
   if (!row.business_name) fail("Business name is required.");
   if (!row.keywords.length) fail("Add at least one work keyword.");
 
-  const { error } = await supabase.from("profiles").upsert(row);
+  const { error } = await supabase.from("tf_profiles").upsert(row);
   if (error) fail(error.message);
   revalidatePath("/dashboard");
   redirect(back === "/settings" ? "/settings?saved=1" : "/dashboard?welcome=1");
@@ -72,7 +72,7 @@ export async function setStatus(form: FormData) {
   const tenderId = String(form.get("tender_id"));
   const status = String(form.get("status"));
   if (!["matched", "saved", "applied", "won", "lost", "dismissed"].includes(status)) return;
-  await supabase.from("user_tenders").upsert({
+  await supabase.from("tf_user_tenders").upsert({
     user_id: user.id, tender_id: tenderId, status, updated_at: new Date().toISOString(),
   });
   revalidatePath(`/tenders/${tenderId}`);
@@ -92,12 +92,12 @@ export async function deleteAccount(form: FormData) {
     redirect("/settings?error=confirm");
   }
   // remove uploaded files, private tenders, tracking and profile
-  const { data: files } = await supabase.storage.from("tender-docs").list(user.id, { limit: 1000 });
-  if (files?.length) await supabase.storage.from("tender-docs").remove(files.map((f) => `${user.id}/${f.name}`));
-  await supabase.from("user_tenders").delete().eq("user_id", user.id);
-  await supabase.from("tenders").delete().eq("created_by", user.id).eq("is_public", false);
-  await supabase.from("profiles").delete().eq("id", user.id);
-  await supabase.rpc("delete_my_account");
+  const { data: files } = await supabase.storage.from("tf-tender-docs").list(user.id, { limit: 1000 });
+  if (files?.length) await supabase.storage.from("tf-tender-docs").remove(files.map((f) => `${user.id}/${f.name}`));
+  await supabase.from("tf_user_tenders").delete().eq("user_id", user.id);
+  await supabase.from("tf_tenders").delete().eq("created_by", user.id).eq("is_public", false);
+  await supabase.from("tf_profiles").delete().eq("id", user.id);
+  await supabase.rpc("tf_delete_my_data");
   await supabase.auth.signOut();
   redirect("/?deleted=1");
 }

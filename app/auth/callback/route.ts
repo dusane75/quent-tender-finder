@@ -11,6 +11,6 @@ export async function GET(request: Request) {
   }
   const { data } = await supabase.auth.getUser();
   if (!data.user) return NextResponse.redirect(new URL("/login", url.origin));
-  const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await supabase.from("tf_profiles").select("id").eq("id", data.user.id).maybeSingle();
   return NextResponse.redirect(new URL(profile ? "/dashboard" : "/onboarding", url.origin));
 }

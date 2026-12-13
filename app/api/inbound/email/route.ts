@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   const label = `${from || "unknown"} — ${subject || "(no subject)"}`.slice(0, 200);
 
   if (content.trim().length < 60) {
-    await db.rpc("job_log_intake", { p_secret: secret, p_kind: "email", p_detail: label, p_found: 0, p_added: 0, p_error: "Email had no readable text" });
+    await db.rpc("tf_job_log_intake", { p_secret: secret, p_kind: "email", p_detail: label, p_found: 0, p_added: 0, p_error: "Email had no readable text" });
     return NextResponse.json({ found: 0, added: 0, note: "nothing to read" });
   }
 
@@ -66,14 +66,14 @@ export async function POST(req: Request) {
         district: cleanDistrict(t.district),
         raw_text: content.slice(0, 4000),
       };
-      const { data: id } = await db.rpc("job_add_public_tender", { p_secret: secret, p: payload });
+      const { data: id } = await db.rpc("tf_job_add_public_tender", { p_secret: secret, p: payload });
       if (id) added++;
     }
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
 
-  await db.rpc("job_log_intake", {
+  await db.rpc("tf_job_log_intake", {
     p_secret: secret, p_kind: "email", p_detail: label, p_found: found, p_added: added, p_error: error,
   });
   return NextResponse.json({ found, added, error });

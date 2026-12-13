@@ -7,9 +7,9 @@ export default async function BidPackPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: t } = await supabase.from("tenders").select("id, title, tender_ref, organisation, url").eq("id", id).maybeSingle();
+  const { data: t } = await supabase.from("tf_tenders").select("id, title, tender_ref, organisation, url").eq("id", id).maybeSingle();
   if (!t) notFound();
-  const { data: track } = await supabase.from("user_tenders").select("bid_pack").eq("user_id", user.id).eq("tender_id", id).maybeSingle();
+  const { data: track } = await supabase.from("tf_user_tenders").select("bid_pack").eq("user_id", user.id).eq("tender_id", id).maybeSingle();
 
   return (
     <div className="wrap stack" style={{ paddingTop: 24 }}>

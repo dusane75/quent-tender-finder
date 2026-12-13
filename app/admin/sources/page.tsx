@@ -7,12 +7,12 @@ export default async function Sources({ searchParams }: { searchParams: Promise<
   const { error, added } = await searchParams;
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin } = await supabase.rpc("tf_is_admin");
   if (!isAdmin) redirect("/dashboard");
 
   const [{ data: sources }, { data: log }] = await Promise.all([
-    supabase.from("sources").select("*").order("created_at", { ascending: false }),
-    supabase.from("intake_log").select("*").order("created_at", { ascending: false }).limit(25),
+    supabase.from("tf_sources").select("*").order("created_at", { ascending: false }),
+    supabase.from("tf_intake_log").select("*").order("created_at", { ascending: false }).limit(25),
   ]);
 
   return (

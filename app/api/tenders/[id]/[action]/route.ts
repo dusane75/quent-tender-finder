@@ -25,29 +25,29 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string; ac
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   if (!aiReady()) return NextResponse.json({ error: "AI is not switched on yet." }, { status: 503 });
 
-  const { data: tender } = await supabase.from("tenders").select("*").eq("id", id).maybeSingle();
+  const { data: tender } = await supabase.from("tf_tenders").select("*").eq("id", id).maybeSingle();
   if (!tender) return NextResponse.json({ error: "Tender not found." }, { status: 404 });
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("tf_profiles").select("*").eq("id", user.id).maybeSingle();
   if (!profile) return NextResponse.json({ error: "Please complete your profile first." }, { status: 400 });
 
   const body = await req.json().catch(() => ({}));
   try {
     if (action === "summary") {
       const lang: Lang = ["mr", "hi", "en"].includes(body.lang) ? body.lang : profile.language;
-      const { data: cached } = await supabase.from("tender_summaries").select("summary").eq("tender_id", id).eq("language", lang).maybeSingle();
+      const { data: cached } = await supabase.from("tf_tender_summaries").select("summary").eq("tender_id", id).eq("language", lang).maybeSingle();
       if (cached && !body.refresh) return NextResponse.json(cached.summary);
       const s = await summarise(tenderForAI(tender), lang);
-      await supabase.from("tender_summaries").upsert({ tender_id: id, language: lang, summary: s });
+      await supabase.from("tf_tender_summaries").upsert({ tender_id: id, language: lang, summary: s });
       return NextResponse.json(s);
     }
     if (action === "eligibility") {
       const e = await checkEligibility(tenderForAI(tender), profileForAI(profile), profile.language);
-      await supabase.from("user_tenders").upsert({ user_id: user.id, tender_id: id, eligibility: e, updated_at: new Date().toISOString() });
+      await supabase.from("tf_user_tenders").upsert({ user_id: user.id, tender_id: id, eligibility: e, updated_at: new Date().toISOString() });
       return NextResponse.json(e);
     }
     if (action === "bid-pack") {
       const b = await makeBidPack(tenderForAI(tender), profileForAI(profile));
-      await supabase.from("user_tenders").upsert({ user_id: user.id, tender_id: id, bid_pack: b, updated_at: new Date().toISOString() });
+      await supabase.from("tf_user_tenders").upsert({ user_id: user.id, tender_id: id, bid_pack: b, updated_at: new Date().toISOString() });
       return NextResponse.json(b);
     }
   } catch (e) {

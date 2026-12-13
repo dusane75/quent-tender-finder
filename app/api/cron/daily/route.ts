@@ -41,7 +41,7 @@ export async function GET(req: Request) {
 
   // 1) Check the tender pages we follow — but only where the site's rules allow it
   if (report.aiOn) {
-    const { data: sources, error } = await db.rpc("job_sources_due", { p_secret: secret, p_limit: 6 });
+    const { data: sources, error } = await db.rpc("tf_job_sources_due", { p_secret: secret, p_limit: 6 });
     if (error) report.errors.push(`sources: ${error.message}`);
     for (const s of (sources || []) as Source[]) {
       if (!budget()) break;
@@ -74,7 +74,7 @@ export async function GET(req: Request) {
                 state: cleanState(t.state) || s.state,
                 district: cleanDistrict(t.district) || s.district,
               };
-              const { data: id } = await db.rpc("job_add_public_tender", { p_secret: secret, p: payload });
+              const { data: id } = await db.rpc("tf_job_add_public_tender", { p_secret: secret, p: payload });
               if (id) added++;
             }
             status = `read ${found} tenders, ${added} new`;
@@ -86,15 +86,15 @@ export async function GET(req: Request) {
       }
       report.tendersFound += found;
       report.tendersAdded += added;
-      await db.rpc("job_source_result", { p_secret: secret, p_id: s.id, p_status: status, p_items: added, p_robots: robots });
-      await db.rpc("job_log_intake", { p_secret: secret, p_kind: "site", p_detail: `${s.name}: ${status}`, p_found: found, p_added: added, p_error: null });
+      await db.rpc("tf_job_source_result", { p_secret: secret, p_id: s.id, p_status: status, p_items: added, p_robots: robots });
+      await db.rpc("tf_job_log_intake", { p_secret: secret, p_kind: "site", p_detail: `${s.name}: ${status}`, p_found: found, p_added: added, p_error: null });
     }
   }
 
   // 2) WhatsApp alerts — new matches and deadline reminders
   if (report.whatsappOn) {
     type WaRow = { kind: string; user_id: string; wa_phone: string; business_name: string; language: string; payload: Record<string, unknown> };
-    const { data: outbox, error: wErr } = await db.rpc("job_wa_outbox", { p_secret: secret });
+    const { data: outbox, error: wErr } = await db.rpc("tf_job_wa_outbox", { p_secret: secret });
     if (wErr) report.errors.push(`whatsapp outbox: ${wErr.message}`);
     for (const row of (outbox || []) as WaRow[]) {
       try {
@@ -109,7 +109,7 @@ export async function GET(req: Request) {
             String(count),
             first ? `${first.title} (last date ${fmtDate(first.closing_at)})` : "see your dashboard",
           ]);
-          await db.rpc("job_mark_notified", { p_secret: secret, p_user: row.user_id });
+          await db.rpc("tf_job_mark_notified", { p_secret: secret, p_user: row.user_id });
         } else if (row.kind === "reminder") {
           // Template body: {{1}} business, {{2}} tender, {{3}} days left, {{4}} last date
           await sendTemplate(row.wa_phone, TEMPLATES.reminder, lang, [
@@ -118,7 +118,7 @@ export async function GET(req: Request) {
             String(row.payload.days_left || ""),
             fmtDate(row.payload.closing_at as string),
           ]);
-          await db.rpc("job_mark_reminded", {
+          await db.rpc("tf_job_mark_reminded", {
             p_secret: secret, p_user: row.user_id,
             p_tender: row.payload.tender_id, p_days: row.payload.days_left,
           });
@@ -131,7 +131,7 @@ export async function GET(req: Request) {
   }
 
   // 3) The same alerts by email, for anyone without WhatsApp
-  const { data: matches, error: mErr } = await db.rpc("job_new_matches", { p_secret: secret });
+  const { data: matches, error: mErr } = await db.rpc("tf_job_new_matches", { p_secret: secret });
   if (mErr) report.errors.push(mErr.message);
   const byUser = new Map<string, Match[]>();
   for (const m of (matches || []) as Match[]) {
@@ -149,12 +149,12 @@ export async function GET(req: Request) {
           emailShell(`New tenders for ${list[0].business_name}`, `<ul style="padding-left:18px">${items}</ul>`));
         report.newMatchEmails++;
       }
-      await db.rpc("job_mark_notified", { p_secret: secret, p_user: userId });
+      await db.rpc("tf_job_mark_notified", { p_secret: secret, p_user: userId });
     } catch (e) { report.errors.push(String(e)); }
   }
 
   // 4) Deadline reminders by email
-  const { data: due, error: rErr } = await db.rpc("job_due_reminders", { p_secret: secret });
+  const { data: due, error: rErr } = await db.rpc("tf_job_due_reminders", { p_secret: secret });
   if (rErr) report.errors.push(rErr.message);
   for (const r of (due || []) as Reminder[]) {
     try {
@@ -166,14 +166,14 @@ export async function GET(req: Request) {
              <p>${r.status === "applied" ? "You marked this as applied — check your submission acknowledgement is saved." : "Your bid papers and document checklist are ready in the app."}</p>`));
         report.reminders++;
       }
-      await db.rpc("job_mark_reminded", { p_secret: secret, p_user: r.user_id, p_tender: r.tender_id, p_days: r.days_left });
+      await db.rpc("tf_job_mark_reminded", { p_secret: secret, p_user: r.user_id, p_tender: r.tender_id, p_days: r.days_left });
     } catch (e) { report.errors.push(String(e)); }
   }
 
   // 5) Weekly report on Mondays (India time), by WhatsApp and email
   const istDay = new Date(Date.now() + 5.5 * 3600000).getUTCDay();
   if (istDay === 1 && (report.emailOn || report.whatsappOn)) {
-    const { data: weekly } = await db.rpc("job_weekly_report_v2", { p_secret: secret });
+    const { data: weekly } = await db.rpc("tf_job_weekly_report_v2", { p_secret: secret });
     for (const w of (weekly || []) as Weekly[]) {
       try {
         if (report.whatsappOn && w.wa_phone && w.whatsapp_alerts) {
