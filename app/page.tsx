@@ -52,6 +52,21 @@ export default async function Home() {
       </section>
 
       <section>
+        <Link href="/schemes" className="titem">
+          <div className="card featured row between">
+            <div>
+              <span className="pill">New · Free</span>
+              <h3 style={{ marginTop: 8 }}>Government schemes you qualify for</h3>
+              <p className="muted" style={{ marginBottom: 0 }}>
+                Mudra, PMEGP, Stand-Up India, PM-KISAN, Ladki Bahin and more. Answer a few questions and see what you can get — no sign-in.
+              </p>
+            </div>
+            <span className="btn">Check schemes</span>
+          </div>
+        </Link>
+      </section>
+
+      <section>
         <div className="card">
           <h3>Our promise</h3>
           <ul className="clean">

@@ -35,12 +35,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <>
                   <Link href="/dashboard">Dashboard</Link>
-                  <Link href="/tenders/new">Add tender</Link>
+                  <Link href="/tenders/new" className="hide-sm">Add tender</Link>
+                  <Link href="/schemes">Govt schemes</Link>
                   <Link href="/settings">Settings</Link>
                 </>
               ) : (
                 <>
-                  <Link href="/#pricing">Pricing</Link>
+                  <Link href="/schemes">Govt schemes</Link>
+                  <Link href="/#pricing" className="hide-sm">Pricing</Link>
                   <Link href="/login" className="btn small">Start free</Link>
                 </>
               )}
