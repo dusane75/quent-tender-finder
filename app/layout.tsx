@@ -26,6 +26,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body>
+        {/* Quent Signal (GA4, Meta Pixel + CAPI): public pages only, and only for visitors who are not signed in */}
+        {!user && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.QS_CONFIG={funnel:"tenders",only:"^/(login|schemes|privacy)?$"};(function(){var s=document.createElement("script");s.async=true;s.src="https://www.quentnow.com/qs/t.js";document.head.appendChild(s)})()`,
+            }}
+          />
+        )}
         <header className="top">
           <div className="wrap">
             <Link href={user ? "/dashboard" : "/"} className="brand">

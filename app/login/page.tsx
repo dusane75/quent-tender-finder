@@ -15,7 +15,10 @@ export default function Login() {
       email,
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
-    if (error) { setErr(error.message); setState("error"); } else setState("sent");
+    if (error) { setErr(error.message); setState("error"); } else {
+      setState("sent");
+      (window as any).qs?.track("login_link_sent", {}, { meta: "Lead", user: { email } });
+    }
   }
 
   return (
